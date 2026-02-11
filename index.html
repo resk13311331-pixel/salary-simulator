@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>給与・歩合シミュレーター（社内用）</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+    body { font-family: 'Noto Sans JP', sans-serif; }
+
+    /* Slider */
+    input[type=range]::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      height:24px;width:24px;border-radius:50%;
+      background:#4F46E5;cursor:pointer;margin-top:-10px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.3);
+    }
+    input[type=range]::-webkit-slider-runnable-track{
+      width:100%;height:4px;background:#E5E7EB;border-radius:2px;
+    }
+
+    .tab-active { border-bottom: 3px solid #4F46E5; color:#4F46E5; font-weight:700; }
+    .tab-inactive { border-bottom: 3px solid transparent; color:#6B7280; }
+
+    .warning-box { animation: fadeIn .25s ease-in-out; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 pb-20">
+
+  <!-- Header -->
+  <header class="bg-indigo-700 text-white p-4 shadow-lg sticky top-0 z-50">
+    <div class="max-w-xl mx-auto flex justify-between items-center">
+      <h1 class="font-bold text-lg"><i class="fas fa-coins mr-2"></i>給与シミュレーター（社内用）</h1>
+      <span class="text-xs bg-indigo-600 px-2 py-1 rounded border border-indigo-400">Ver 3.0</span>
+    </div>
+  </header>
+
+  <div class="max-w-xl mx-auto p-4">
+
+    <!-- Tabs -->
+    <div class="flex mb-6 bg-white rounded-t-xl shadow-sm">
+      <button id="tab-fulltime" class="flex-1 py-4 text-center transition-all tab-active">
+        <i class="fas fa-user-tie mr-1"></i> 正社員
+      </button>
+      <button id="tab-parttime" class="flex-1 py-4 text-center transition-all tab-inactive">
+        <i class="fas fa-user-clock mr-1"></i> 準社員
+      </button>
+    </div>
+
+    <!-- Main -->
+    <div class="bg-white rounded-b-xl rounded-t-none shadow-lg p-5 -mt-6 mb-6">
+
+      <!-- Fulltime Settings -->
+      <section id="fulltime-settings">
+        <div class="mb-5">
+          <label class="block text-sm font-bold text-gray-600 mb-2">現在のステージ（※実際の査定により確定）</label>
+          <select id="ft-stage" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="250000" data-minavg="0">ステージ1 (月25万)</option>
+            <option value="260000" data-minavg="40000">ステージ2 (月26万) - 平均4万/無事故</option>
+            <option value="270000" data-minavg="45000">ステージ3 (月27万) - 平均4.5万/無事故</option>
+            <option value="300000" data-minavg="48000">ステージ4 (月30万) - 平均4.8万/欠勤0/事故0/重大クレーム0</option>
+          </select>
+
+          <div id="stage-warning" class="hidden warning-box mt-2 p-3 bg-red-50 border-l-4 border-red-500 rounded text-xs text-red-700">
+            <i class="fas fa-exclamation-triangle mr-1"></i>
+            <span id="stage-warning-text"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Parttime Settings -->
+      <section id="parttime-settings" class="hidden">
+        <div class="mb-5">
+          <label class="block text-sm font-bold text-gray-600 mb-2">時給ステージ</label>
+          <select id="pt-wage" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="1350">1,350円（ステージA）</option>
+            <option value="1450">1,450円（ステージB）</option>
+            <option value="1550">1,550円（ステージC）</option>
+            <option value="1650">1,650円（ステージD）</option>
+          </select>
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-sm font-bold text-gray-600 mb-2">1日の勤務時間</label>
+          <div class="flex items-center gap-3">
+            <input type="range" id="pt-hours" min="4" max="10" step="0.5" value="8" class="flex-1">
+            <span class="font-bold text-indigo-600 w-16 text-right"><span id="disp-pt-hours">8</span>h</span>
+          </div>
+        </div>
+      </section>
+
+      <hr class="border-gray-100 my-6">
+
+      <!-- Common Inputs -->
+      <div class="mb-6">
+        <label class="block text-sm font-bold text-gray-600 mb-2">
+          今月の出勤日数
+          <span class="float-right text-indigo-600 font-bold"><span id="disp-days">22</span>日</span>
+        </label>
+        <input type="range" id="input-days" min="1" max="31" value="22" class="w-full">
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-sm font-bold text-gray-600 mb-2">1日の平均売上（予想）</label>
+        <div class="relative">
+          <span class="absolute left-3 top-3.5 text-gray-400">¥</span>
+          <input type="number" id="input-sales" value="42000" step="1000"
+                 class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg text-lg font-bold text-gray-800 shadow-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div id="sales-badge" class="mt-2 flex gap-2 text-xs"></div>
+      </div>
+
+      <!-- Options Accordion -->
+      <div class="border border-gray-200 rounded-lg mb-6 overflow-hidden">
+        <button id="btn-options" class="w-full flex justify-between items-center p-3 bg-gray-50 text-sm font-bold text-gray-600 hover:bg-gray-100">
+          <span><i class="fas fa-plus-circle mr-2 text-indigo-500"></i>手当・インセンティブ詳細</span>
+          <i id="opt-arrow" class="fas fa-chevron-down transition-transform"></i>
+        </button>
+
+        <div id="options-panel" class="hidden p-4 bg-white">
+
+          <!-- Fulltime only -->
+          <div id="ft-options">
+            <div class="mb-4 pb-4 border-b border-gray-100">
+              <label class="flex items-center gap-2 mb-2 cursor-pointer">
+                <input type="checkbox" id="is-leader" class="w-4 h-4 text-indigo-600 rounded">
+                <span class="text-sm font-bold">リーダー手当（固定 +2万円）</span>
+              </label>
+
+              <div id="leader-inputs" class="pl-4 hidden bg-gray-50 p-3 rounded-lg">
+                <div class="mb-2">
+                  <label class="block text-xs font-bold text-gray-500 mb-1">チーム売上合計（月間）</label>
+                  <input type="number" id="team-sales" placeholder="例: 2000000"
+                         class="w-full border p-2 rounded text-sm bg-white">
+                </div>
+                <div class="mb-2 flex items-center gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">チーム人数</label>
+                    <input type="number" id="team-members" value="3" min="1"
+                           class="w-24 border p-2 rounded text-sm bg-white">
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-xs text-gray-400 mt-5" id="leader-bonus-msg">※チーム平均4万以上で「売上の2%」支給</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4 pb-4 border-b border-gray-100">
+              <label class="block text-sm font-bold text-gray-600 mb-1">営業獲得 粗利（月間合計）</label>
+              <input type="number" id="sales-gross" placeholder="0" class="w-full border p-2 rounded text-sm">
+              <p class="text-xs text-gray-400 mt-1">※粗利の5%（継続も対象／在籍中のみ／入金確認後支給）</p>
+            </div>
+          </div>
+
+          <!-- Common -->
+          <div class="mb-2">
+            <label class="block text-sm font-bold text-gray-600 mb-1">自家用車持ち込み日数</label>
+            <div class="flex gap-2 items-center">
+              <input type="number" id="car-days" placeholder="0" min="0" max="31" class="w-24 border p-2 rounded text-sm">
+              <span class="text-sm">日</span>
+            </div>
+            <label class="flex items-center gap-2 mt-2 cursor-pointer">
+              <input type="checkbox" id="car-long-distance" class="w-4 h-4 text-indigo-600 rounded">
+              <span class="text-xs text-gray-600">片道平均10km以上（持ち込み20日以上で +3,000円）</span>
+            </label>
+            <p class="text-xs text-gray-400 mt-1">※交通費は別途全額支給（このシミュレーターには含めません）</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="bg-indigo-900 text-white rounded-xl p-5 shadow-lg relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500 rounded-full opacity-20 blur-2xl"></div>
+
+        <p class="text-center text-indigo-200 text-sm mb-1">総支給予定額（概算）</p>
+        <div class="text-center text-4xl font-bold mb-4 tracking-tight">
+          ¥<span id="res-total">0</span>
+        </div>
+
+        <div class="bg-indigo-800 bg-opacity-50 rounded-lg p-3 text-sm space-y-2">
+          <div class="flex justify-between">
+            <span class="text-indigo-200">固定給／基本給</span>
+            <span id="res-base">¥0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-yellow-300 font-bold"><i class="fas fa-chart-line mr-1"></i>歩合・ボーナス</span>
+            <span id="res-commission" class="text-yellow-300 font-bold">¥0</span>
+          </div>
+          <div class="flex justify-between text-xs text-indigo-300 border-t border-indigo-700 pt-2 mt-2">
+            <span>各種手当</span>
+            <span id="res-allowance">¥0</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Notes -->
+    <div class="text-xs text-gray-400 px-2 space-y-1">
+      <p>※本シミュレーターは平均値による概算です。日々の売上変動により実際の支給額は変動します。</p>
+      <p>※ステージ判定・リーダー条件は実際の査定結果が優先されます。</p>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Utilities
+    // -----------------------------
+    const yen = (n) => "¥" + Math.floor(n).toLocaleString();
+    const num = (v, def = 0) => {
+      const x = Number(v);
+      return Number.isFinite(x) ? x : def;
+    };
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    // -----------------------------
+    // State
+    // -----------------------------
+    let mode = "fulltime"; // 'fulltime' | 'parttime'
+
+    // -----------------------------
+    // Elements
+    // -----------------------------
+    const el = {
+      tabFull: document.getElementById("tab-fulltime"),
+      tabPart: document.getElementById("tab-parttime"),
+
+      ftSettings: document.getElementById("fulltime-settings"),
+      ptSettings: document.getElementById("parttime-settings"),
+
+      ftStage: document.getElementById("ft-stage"),
+      stageWarning: document.getElementById("stage-warning"),
+      stageWarningText: document.getElementById("stage-warning-text"),
+
+      ptWage: document.getElementById("pt-wage"),
+      ptHours: document.getElementById("pt-hours"),
+      dispPtHours: document.getElementById("disp-pt-hours"),
+
+      inputDays: document.getElementById("input-days"),
+      dispDays: document.getElementById("disp-days"),
+      inputSales: document.getElementById("input-sales"),
+      salesBadge: document.getElementById("sales-badge"),
+
+      btnOptions: document.getElementById("btn-options"),
+      optionsPanel: document.getElementById("options-panel"),
+      optArrow: document.getElementById("opt-arrow"),
+
+      ftOptions: document.getElementById("ft-options"),
+      isLeader: document.getElementById("is-leader"),
+      leaderInputs: document.getElementById("leader-inputs"),
+      teamSales: document.getElementById("team-sales"),
+      teamMembers: document.getElementById("team-members"),
+      leaderBonusMsg: document.getElementById("leader-bonus-msg"),
+
+      salesGross: document.getElementById("sales-gross"),
+
+      carDays: document.getElementById("car-days"),
+      carLongDistance: document.getElementById("car-long-distance"),
+
+      resTotal: document.getElementById("res-total"),
+      resBase: document.getElementById("res-base"),
+      resCommission: document.getElementById("res-commission"),
+      resAllowance: document.getElementById("res-allowance"),
+    };
+
+    // -----------------------------
+    // Core Rules
+    // -----------------------------
+    function calcFulltimeDailyCommission(dailySales) {
+      // 〜3万：0
+      // 3-4万：超過20%
+      // 4-5万：超過25%
+      // 5万超：超過30%
+      let c = 0;
+
+      if (dailySales > 30000) {
+        const p1 = Math.min(dailySales, 40000) - 30000;
+        c += p1 * 0.20;
+      }
+      if (dailySales > 40000) {
+        const p2 = Math.min(dailySales, 50000) - 40000;
+        c += p2 * 0.25;
+      }
+      if (dailySales > 50000) {
+        const p3 = dailySales - 50000;
+        c += p3 * 0.30;
+      }
+      return Math.floor(c);
+    }
+
+    function calcParttimeDailyBonus(dailySales) {
+      // 3万超:+1000, 4万超:+2000, 5万超:+3000
+      if (dailySales > 50000) return 3000;
+      if (dailySales > 40000) return 2000;
+      if (dailySales > 30000) return 1000;
+      return 0;
+    }
+
+    function calcCarAllowance(days, longDistChecked) {
+      const d = clamp(Math.floor(num(days, 0)), 0, 31);
+      let a = d * 1000;
+      if (d >= 20 && longDistChecked) a += 3000;
+      return a;
+    }
+
+    // -----------------------------
+    // UI helpers
+    // -----------------------------
+    function setMode(newMode) {
+      mode = newMode;
+
+      const fullActive = (mode === "fulltime");
+      el.tabFull.className = `flex-1 py-4 text-center transition-all ${fullActive ? "tab-active" : "tab-inactive"}`;
+      el.tabPart.className = `flex-1 py-4 text-center transition-all ${!fullActive ? "tab-active" : "tab-inactive"}`;
+
+      el.ftSettings.classList.toggle("hidden", !fullActive);
+      el.ptSettings.classList.toggle("hidden", fullActive);
+      el.ftOptions.classList.toggle("hidden", !fullActive);
+
+      calculate();
+    }
+
+    function toggleOptions() {
+      el.optionsPanel.classList.toggle("hidden");
+      el.optArrow.classList.toggle("rotate-180");
+    }
+
+    function updateSalesBadge(dailySales) {
+      let html = "";
+      if (mode === "fulltime") {
+        if (dailySales > 50000) html = `<span class="px-2 py-1 bg-red-100 text-red-600 rounded font-bold">MAX還元率（30%ゾーン）</span>`;
+        else if (dailySales > 40000) html = `<span class="px-2 py-1 bg-orange-100 text-orange-600 rounded font-bold">高還元（25%ゾーン）</span>`;
+        else if (dailySales > 30000) html = `<span class="px-2 py-1 bg-green-100 text-green-600 rounded font-bold">歩合発生（20%ゾーン）</span>`;
+        else html = `<span class="px-2 py-1 bg-gray-100 text-gray-500 rounded">最低ライン目標：3万円</span>`;
+      } else {
+        const b = calcParttimeDailyBonus(dailySales);
+        if (b > 0) {
+          const color = b === 3000 ? "red" : (b === 2000 ? "orange" : "green");
+          html = `<span class="px-2 py-1 bg-${color}-100 text-${color}-600 rounded font-bold">ボーナス：¥${b.toLocaleString()}/日</span>`;
+        } else {
+          html = `<span class="px-2 py-1 bg-gray-100 text-gray-500 rounded">ボーナス発生ライン：3万円超</span>`;
+        }
+      }
+      el.salesBadge.innerHTML = html;
+    }
+
+    function updateStageWarning(stageValue, dailySales) {
+      // Stage select has data-minavg
+      const opt = el.ftStage.options[el.ftStage.selectedIndex];
+      const minAvg = num(opt?.dataset?.minavg, 0);
+
+      if (minAvg > 0 && dailySales < minAvg) {
+        el.stageWarning.classList.remove("hidden");
+        el.stageWarningText.textContent =
+          `このステージの目安条件（平均${minAvg.toLocaleString()}円以上）を下回っています。`;
+      } else {
+        el.stageWarning.classList.add("hidden");
+        el.stageWarningText.textContent = "";
+      }
+    }
+
+    function updateLeaderUI(isOn, teamSales, teamMembers) {
+      el.leaderInputs.classList.toggle("hidden", !isOn);
+
+      if (!isOn) return;
+
+      const members = Math.max(1, Math.floor(num(teamMembers, 1)));
+      const tSales = Math.max(0, Math.floor(num(teamSales, 0)));
+      const avg = members > 0 ? (tSales / members) : 0;
+
+      if (tSales <= 0) {
+        el.leaderBonusMsg.textContent = "※チーム平均4万以上で「売上の2%」支給";
+        return;
+      }
+
+      if (avg >= 40000) {
+        el.leaderBonusMsg.innerHTML =
+          `<span class="text-green-600 font-bold"><i class="fas fa-check-circle"></i> 条件達成：平均 ${Math.round(avg).toLocaleString()}円</span>`;
+      } else {
+        el.leaderBonusMsg.innerHTML =
+          `<span class="text-red-500 font-bold"><i class="fas fa-times-circle"></i> 未達：平均 ${Math.round(avg).toLocaleString()}円（目安：40,000円以上）</span>`;
+      }
+    }
+
+    // -----------------------------
+    // Main calculate
+    // -----------------------------
+    function calculate() {
+      const days = clamp(Math.floor(num(el.inputDays.value, 22)), 1, 31);
+      const dailySales = Math.max(0, Math.floor(num(el.inputSales.value, 0)));
+
+      el.dispDays.textContent = days;
+
+      let basePay = 0;
+      let commission = 0;
+      let allowance = 0;
+
+      // Common allowance
+      allowance += calcCarAllowance(el.carDays.value, el.carLongDistance.checked);
+
+      if (mode === "fulltime") {
+        // Base
+        const stageValue = Math.floor(num(el.ftStage.value, 250000));
+        basePay = stageValue;
+
+        // Stage warning
+        updateStageWarning(stageValue, dailySales);
+
+        // Commission
+        const dailyComm = calcFulltimeDailyCommission(dailySales);
+        commission += dailyComm * days;
+
+        // Sales incentive (gross * 5%)
+        const gross = Math.max(0, Math.floor(num(el.salesGross.value, 0)));
+        commission += Math.floor(gross * 0.05);
+
+        // Leader
+        const leaderOn = el.isLeader.checked;
+        const tSales = Math.max(0, Math.floor(num(el.teamSales.value, 0)));
+        const members = Math.max(1, Math.floor(num(el.teamMembers.value, 1)));
+
+        updateLeaderUI(leaderOn, tSales, members);
+
+        if (leaderOn) {
+          // Fixed leader allowance always
+          allowance += 20000;
+
+          // Team bonus only if avg >= 40,000
+          const avg = tSales / members;
+          if (tSales > 0 && avg >= 40000) {
+            allowance += Math.floor(tSales * 0.02);
+          }
+        }
+      } else {
+        // Parttime
+        const wage = Math.floor(num(el.ptWage.value, 1350));
+        const hours = clamp(num(el.ptHours.value, 8), 4, 10);
+        el.dispPtHours.textContent = hours;
+
+        basePay = Math.floor(wage * hours * days);
+
+        const bonus = calcParttimeDailyBonus(dailySales);
+        commission += bonus * days;
+
+        // Ensure fulltime-only warning hidden
+        el.stageWarning.classList.add("hidden");
+      }
+
+      updateSalesBadge(dailySales);
+
+      const total = basePay + commission + allowance;
+      el.resBase.textContent = yen(basePay);
+      el.resCommission.textContent = yen(commission);
+      el.resAllowance.textContent = yen(allowance);
+      el.resTotal.textContent = Math.floor(total).toLocaleString();
+    }
+
+    // -----------------------------
+    // Events
+    // -----------------------------
+    el.tabFull.addEventListener("click", () => setMode("fulltime"));
+    el.tabPart.addEventListener("click", () => setMode("parttime"));
+    el.btnOptions.addEventListener("click", toggleOptions);
+
+    [
+      el.ftStage,
+      el.ptWage, el.ptHours,
+      el.inputDays, el.inputSales,
+      el.isLeader, el.teamSales, el.teamMembers,
+      el.salesGross,
+      el.carDays, el.carLongDistance
+    ].forEach(x => {
+      if (!x) return;
+      const ev = (x.type === "range" || x.tagName === "INPUT") ? "input" : "change";
+      x.addEventListener(ev, calculate);
+      // checkbox/select also needs change
+      if (ev !== "change") x.addEventListener("change", calculate);
+    });
+
+    // Init
+    calculate();
+  </script>
+</body>
+</html>
