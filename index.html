@@ -11,7 +11,6 @@
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
     body { font-family: 'Noto Sans JP', sans-serif; }
 
-    /* Slider */
     input[type=range]::-webkit-slider-thumb{
       -webkit-appearance:none;
       height:24px;width:24px;border-radius:50%;
@@ -32,17 +31,15 @@
 
 <body class="bg-slate-50 text-slate-800 pb-20">
 
-  <!-- Header -->
   <header class="bg-indigo-700 text-white p-4 shadow-lg sticky top-0 z-50">
     <div class="max-w-xl mx-auto flex justify-between items-center">
       <h1 class="font-bold text-lg"><i class="fas fa-coins mr-2"></i>給与シミュレーター（社内用）</h1>
-      <span class="text-xs bg-indigo-600 px-2 py-1 rounded border border-indigo-400">Ver 3.0</span>
+      <span class="text-xs bg-indigo-600 px-2 py-1 rounded border border-indigo-400">Ver 3.1</span>
     </div>
   </header>
 
   <div class="max-w-xl mx-auto p-4">
 
-    <!-- Tabs -->
     <div class="flex mb-6 bg-white rounded-t-xl shadow-sm">
       <button id="tab-fulltime" class="flex-1 py-4 text-center transition-all tab-active">
         <i class="fas fa-user-tie mr-1"></i> 正社員
@@ -52,10 +49,9 @@
       </button>
     </div>
 
-    <!-- Main -->
     <div class="bg-white rounded-b-xl rounded-t-none shadow-lg p-5 -mt-6 mb-6">
 
-      <!-- Fulltime Settings -->
+      <!-- 正社員 -->
       <section id="fulltime-settings">
         <div class="mb-5">
           <label class="block text-sm font-bold text-gray-600 mb-2">現在のステージ（※実際の査定により確定）</label>
@@ -73,7 +69,7 @@
         </div>
       </section>
 
-      <!-- Parttime Settings -->
+      <!-- 準社員 -->
       <section id="parttime-settings" class="hidden">
         <div class="mb-5">
           <label class="block text-sm font-bold text-gray-600 mb-2">時給ステージ</label>
@@ -96,7 +92,7 @@
 
       <hr class="border-gray-100 my-6">
 
-      <!-- Common Inputs -->
+      <!-- 共通：稼働 -->
       <div class="mb-6">
         <label class="block text-sm font-bold text-gray-600 mb-2">
           今月の出勤日数
@@ -115,7 +111,16 @@
         <div id="sales-badge" class="mt-2 flex gap-2 text-xs"></div>
       </div>
 
-      <!-- Options Accordion -->
+      <!-- ✅営業（共通に移動：ここがポイント） -->
+      <div class="mb-6 border border-gray-200 rounded-lg p-4 bg-gray-50">
+        <label class="block text-sm font-bold text-gray-600 mb-1">
+          営業獲得 粗利（月間合計）
+          <span class="text-xs font-normal text-gray-400 ml-2">※粗利の5%（継続も対象／在籍中のみ／入金確認後）</span>
+        </label>
+        <input type="number" id="sales-gross" placeholder="0" class="w-full border p-2 rounded text-sm bg-white">
+      </div>
+
+      <!-- オプション -->
       <div class="border border-gray-200 rounded-lg mb-6 overflow-hidden">
         <button id="btn-options" class="w-full flex justify-between items-center p-3 bg-gray-50 text-sm font-bold text-gray-600 hover:bg-gray-100">
           <span><i class="fas fa-plus-circle mr-2 text-indigo-500"></i>手当・インセンティブ詳細</span>
@@ -124,7 +129,7 @@
 
         <div id="options-panel" class="hidden p-4 bg-white">
 
-          <!-- Fulltime only -->
+          <!-- 正社員のみ：リーダー -->
           <div id="ft-options">
             <div class="mb-4 pb-4 border-b border-gray-100">
               <label class="flex items-center gap-2 mb-2 cursor-pointer">
@@ -135,14 +140,12 @@
               <div id="leader-inputs" class="pl-4 hidden bg-gray-50 p-3 rounded-lg">
                 <div class="mb-2">
                   <label class="block text-xs font-bold text-gray-500 mb-1">チーム売上合計（月間）</label>
-                  <input type="number" id="team-sales" placeholder="例: 2000000"
-                         class="w-full border p-2 rounded text-sm bg-white">
+                  <input type="number" id="team-sales" placeholder="例: 2000000" class="w-full border p-2 rounded text-sm bg-white">
                 </div>
                 <div class="mb-2 flex items-center gap-3">
                   <div>
                     <label class="block text-xs font-bold text-gray-500 mb-1">チーム人数</label>
-                    <input type="number" id="team-members" value="3" min="1"
-                           class="w-24 border p-2 rounded text-sm bg-white">
+                    <input type="number" id="team-members" value="3" min="1" class="w-24 border p-2 rounded text-sm bg-white">
                   </div>
                   <div class="flex-1">
                     <div class="text-xs text-gray-400 mt-5" id="leader-bonus-msg">※チーム平均4万以上で「売上の2%」支給</div>
@@ -150,15 +153,9 @@
                 </div>
               </div>
             </div>
-
-            <div class="mb-4 pb-4 border-b border-gray-100">
-              <label class="block text-sm font-bold text-gray-600 mb-1">営業獲得 粗利（月間合計）</label>
-              <input type="number" id="sales-gross" placeholder="0" class="w-full border p-2 rounded text-sm">
-              <p class="text-xs text-gray-400 mt-1">※粗利の5%（継続も対象／在籍中のみ／入金確認後支給）</p>
-            </div>
           </div>
 
-          <!-- Common -->
+          <!-- 共通：車両 -->
           <div class="mb-2">
             <label class="block text-sm font-bold text-gray-600 mb-1">自家用車持ち込み日数</label>
             <div class="flex gap-2 items-center">
@@ -175,7 +172,7 @@
         </div>
       </div>
 
-      <!-- Results -->
+      <!-- 結果 -->
       <div class="bg-indigo-900 text-white rounded-xl p-5 shadow-lg relative overflow-hidden">
         <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500 rounded-full opacity-20 blur-2xl"></div>
 
@@ -189,10 +186,17 @@
             <span class="text-indigo-200">固定給／基本給</span>
             <span id="res-base">¥0</span>
           </div>
+
+          <div class="flex justify-between text-xs text-indigo-200">
+            <span>営業（粗利×5%）</span>
+            <span id="res-sales">¥0</span>
+          </div>
+
           <div class="flex justify-between">
-            <span class="text-yellow-300 font-bold"><i class="fas fa-chart-line mr-1"></i>歩合・ボーナス</span>
+            <span class="text-yellow-300 font-bold"><i class="fas fa-chart-line mr-1"></i>歩合・ボーナス（営業含む）</span>
             <span id="res-commission" class="text-yellow-300 font-bold">¥0</span>
           </div>
+
           <div class="flex justify-between text-xs text-indigo-300 border-t border-indigo-700 pt-2 mt-2">
             <span>各種手当</span>
             <span id="res-allowance">¥0</span>
@@ -202,7 +206,6 @@
 
     </div>
 
-    <!-- Notes -->
     <div class="text-xs text-gray-400 px-2 space-y-1">
       <p>※本シミュレーターは平均値による概算です。日々の売上変動により実際の支給額は変動します。</p>
       <p>※ステージ判定・リーダー条件は実際の査定結果が優先されます。</p>
@@ -210,9 +213,6 @@
   </div>
 
   <script>
-    // -----------------------------
-    // Utilities
-    // -----------------------------
     const yen = (n) => "¥" + Math.floor(n).toLocaleString();
     const num = (v, def = 0) => {
       const x = Number(v);
@@ -220,83 +220,51 @@
     };
     const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 
-    // -----------------------------
-    // State
-    // -----------------------------
-    let mode = "fulltime"; // 'fulltime' | 'parttime'
+    let mode = "fulltime";
 
-    // -----------------------------
-    // Elements
-    // -----------------------------
     const el = {
       tabFull: document.getElementById("tab-fulltime"),
       tabPart: document.getElementById("tab-parttime"),
-
       ftSettings: document.getElementById("fulltime-settings"),
       ptSettings: document.getElementById("parttime-settings"),
-
       ftStage: document.getElementById("ft-stage"),
       stageWarning: document.getElementById("stage-warning"),
       stageWarningText: document.getElementById("stage-warning-text"),
-
       ptWage: document.getElementById("pt-wage"),
       ptHours: document.getElementById("pt-hours"),
       dispPtHours: document.getElementById("disp-pt-hours"),
-
       inputDays: document.getElementById("input-days"),
       dispDays: document.getElementById("disp-days"),
       inputSales: document.getElementById("input-sales"),
       salesBadge: document.getElementById("sales-badge"),
-
       btnOptions: document.getElementById("btn-options"),
       optionsPanel: document.getElementById("options-panel"),
       optArrow: document.getElementById("opt-arrow"),
-
       ftOptions: document.getElementById("ft-options"),
       isLeader: document.getElementById("is-leader"),
       leaderInputs: document.getElementById("leader-inputs"),
       teamSales: document.getElementById("team-sales"),
       teamMembers: document.getElementById("team-members"),
       leaderBonusMsg: document.getElementById("leader-bonus-msg"),
-
       salesGross: document.getElementById("sales-gross"),
-
       carDays: document.getElementById("car-days"),
       carLongDistance: document.getElementById("car-long-distance"),
-
       resTotal: document.getElementById("res-total"),
       resBase: document.getElementById("res-base"),
       resCommission: document.getElementById("res-commission"),
       resAllowance: document.getElementById("res-allowance"),
+      resSales: document.getElementById("res-sales"),
     };
 
-    // -----------------------------
-    // Core Rules
-    // -----------------------------
     function calcFulltimeDailyCommission(dailySales) {
-      // 〜3万：0
-      // 3-4万：超過20%
-      // 4-5万：超過25%
-      // 5万超：超過30%
       let c = 0;
-
-      if (dailySales > 30000) {
-        const p1 = Math.min(dailySales, 40000) - 30000;
-        c += p1 * 0.20;
-      }
-      if (dailySales > 40000) {
-        const p2 = Math.min(dailySales, 50000) - 40000;
-        c += p2 * 0.25;
-      }
-      if (dailySales > 50000) {
-        const p3 = dailySales - 50000;
-        c += p3 * 0.30;
-      }
+      if (dailySales > 30000) c += (Math.min(dailySales, 40000) - 30000) * 0.20;
+      if (dailySales > 40000) c += (Math.min(dailySales, 50000) - 40000) * 0.25;
+      if (dailySales > 50000) c += (dailySales - 50000) * 0.30;
       return Math.floor(c);
     }
 
     function calcParttimeDailyBonus(dailySales) {
-      // 3万超:+1000, 4万超:+2000, 5万超:+3000
       if (dailySales > 50000) return 3000;
       if (dailySales > 40000) return 2000;
       if (dailySales > 30000) return 1000;
@@ -310,9 +278,11 @@
       return a;
     }
 
-    // -----------------------------
-    // UI helpers
-    // -----------------------------
+    function toggleOptions() {
+      el.optionsPanel.classList.toggle("hidden");
+      el.optArrow.classList.toggle("rotate-180");
+    }
+
     function setMode(newMode) {
       mode = newMode;
 
@@ -325,11 +295,6 @@
       el.ftOptions.classList.toggle("hidden", !fullActive);
 
       calculate();
-    }
-
-    function toggleOptions() {
-      el.optionsPanel.classList.toggle("hidden");
-      el.optArrow.classList.toggle("rotate-180");
     }
 
     function updateSalesBadge(dailySales) {
@@ -351,15 +316,13 @@
       el.salesBadge.innerHTML = html;
     }
 
-    function updateStageWarning(stageValue, dailySales) {
-      // Stage select has data-minavg
+    function updateStageWarning(dailySales) {
       const opt = el.ftStage.options[el.ftStage.selectedIndex];
       const minAvg = num(opt?.dataset?.minavg, 0);
 
       if (minAvg > 0 && dailySales < minAvg) {
         el.stageWarning.classList.remove("hidden");
-        el.stageWarningText.textContent =
-          `このステージの目安条件（平均${minAvg.toLocaleString()}円以上）を下回っています。`;
+        el.stageWarningText.textContent = `このステージの目安条件（平均${minAvg.toLocaleString()}円以上）を下回っています。`;
       } else {
         el.stageWarning.classList.add("hidden");
         el.stageWarningText.textContent = "";
@@ -368,12 +331,11 @@
 
     function updateLeaderUI(isOn, teamSales, teamMembers) {
       el.leaderInputs.classList.toggle("hidden", !isOn);
-
       if (!isOn) return;
 
       const members = Math.max(1, Math.floor(num(teamMembers, 1)));
       const tSales = Math.max(0, Math.floor(num(teamSales, 0)));
-      const avg = members > 0 ? (tSales / members) : 0;
+      const avg = tSales / members;
 
       if (tSales <= 0) {
         el.leaderBonusMsg.textContent = "※チーム平均4万以上で「売上の2%」支給";
@@ -389,9 +351,6 @@
       }
     }
 
-    // -----------------------------
-    // Main calculate
-    // -----------------------------
     function calculate() {
       const days = clamp(Math.floor(num(el.inputDays.value, 22)), 1, 31);
       const dailySales = Math.max(0, Math.floor(num(el.inputSales.value, 0)));
@@ -402,26 +361,24 @@
       let commission = 0;
       let allowance = 0;
 
-      // Common allowance
+      // ✅営業（モード関係なく加算：ここがポイント）
+      const gross = Math.max(0, Math.floor(num(el.salesGross.value, 0)));
+      const salesIncentive = Math.floor(gross * 0.05);
+      commission += salesIncentive;
+      el.resSales.textContent = yen(salesIncentive);
+
+      // 車両
       allowance += calcCarAllowance(el.carDays.value, el.carLongDistance.checked);
 
       if (mode === "fulltime") {
-        // Base
         const stageValue = Math.floor(num(el.ftStage.value, 250000));
         basePay = stageValue;
 
-        // Stage warning
-        updateStageWarning(stageValue, dailySales);
+        updateStageWarning(dailySales);
 
-        // Commission
         const dailyComm = calcFulltimeDailyCommission(dailySales);
         commission += dailyComm * days;
 
-        // Sales incentive (gross * 5%)
-        const gross = Math.max(0, Math.floor(num(el.salesGross.value, 0)));
-        commission += Math.floor(gross * 0.05);
-
-        // Leader
         const leaderOn = el.isLeader.checked;
         const tSales = Math.max(0, Math.floor(num(el.teamSales.value, 0)));
         const members = Math.max(1, Math.floor(num(el.teamMembers.value, 1)));
@@ -429,17 +386,11 @@
         updateLeaderUI(leaderOn, tSales, members);
 
         if (leaderOn) {
-          // Fixed leader allowance always
           allowance += 20000;
-
-          // Team bonus only if avg >= 40,000
           const avg = tSales / members;
-          if (tSales > 0 && avg >= 40000) {
-            allowance += Math.floor(tSales * 0.02);
-          }
+          if (tSales > 0 && avg >= 40000) allowance += Math.floor(tSales * 0.02);
         }
       } else {
-        // Parttime
         const wage = Math.floor(num(el.ptWage.value, 1350));
         const hours = clamp(num(el.ptHours.value, 8), 4, 10);
         el.dispPtHours.textContent = hours;
@@ -449,7 +400,6 @@
         const bonus = calcParttimeDailyBonus(dailySales);
         commission += bonus * days;
 
-        // Ensure fulltime-only warning hidden
         el.stageWarning.classList.add("hidden");
       }
 
@@ -462,29 +412,23 @@
       el.resTotal.textContent = Math.floor(total).toLocaleString();
     }
 
-    // -----------------------------
     // Events
-    // -----------------------------
     el.tabFull.addEventListener("click", () => setMode("fulltime"));
     el.tabPart.addEventListener("click", () => setMode("parttime"));
     el.btnOptions.addEventListener("click", toggleOptions);
 
     [
-      el.ftStage,
-      el.ptWage, el.ptHours,
+      el.ftStage, el.ptWage, el.ptHours,
       el.inputDays, el.inputSales,
+      el.salesGross,               // ✅営業は必ずイベント拾う
       el.isLeader, el.teamSales, el.teamMembers,
-      el.salesGross,
       el.carDays, el.carLongDistance
     ].forEach(x => {
       if (!x) return;
-      const ev = (x.type === "range" || x.tagName === "INPUT") ? "input" : "change";
-      x.addEventListener(ev, calculate);
-      // checkbox/select also needs change
-      if (ev !== "change") x.addEventListener("change", calculate);
+      x.addEventListener("input", calculate);
+      x.addEventListener("change", calculate);
     });
 
-    // Init
     calculate();
   </script>
 </body>
